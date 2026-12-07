@@ -28,7 +28,7 @@ export default function CartaoUltimasMovimentacoes({ movimentacoes = [] }) {
             <span className={`text-sm font-bold flex-shrink-0 ${
               m.tipo === 'ENTRADA' ? 'text-green-600' : 'text-red-500'
             }`}>
-              {m.tipo === 'ENTRADA' ? '+' : '-'}{m.quantidade} un.
+              {m.tipo === 'ENTRADA' ? '+' : '-'}{Number(m.quantidade).toLocaleString('pt-BR', { maximumFractionDigits: 3 })} {m.unidadeMedida || 'UN'}
             </span>
           </div>
         ))}

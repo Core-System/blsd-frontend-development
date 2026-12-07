@@ -1,13 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { listarAvaliacoes } from '../services/avaliacaoService';
-
-const AVALIACOES_MOCK = [
-  { id: 'mock-1', clienteNome: 'Marina Alves', nota: 5, servicos: ['Peeling de Diamante'], descricao: 'Saí com a pele luminosa e uma sensação maravilhosa de cuidado. O atendimento é atencioso do início ao fim.' },
-  { id: 'mock-2', clienteNome: 'Camila Nogueira', nota: 5, servicos: ['Drenagem Linfática'], descricao: 'Ambiente tranquilo, equipe muito preparada e resultado perceptível já na primeira sessão. Voltarei com certeza.' },
-  { id: 'mock-3', clienteNome: 'Juliana Martins', nota: 5, servicos: ['Limpeza de Pele'], descricao: 'A experiência foi delicada e personalizada. Minha pele ficou renovada, sem aquele atendimento apressado.' },
-  { id: 'mock-4', clienteNome: 'Renata Costa', nota: 5, servicos: ['Massagem Relaxante'], descricao: 'Um verdadeiro momento para desacelerar. Profissional excelente e um espaço pensado nos detalhes.' },
-  { id: 'mock-5', clienteNome: 'Beatriz Lima', nota: 5, servicos: ['Skinbooster'], descricao: 'Fui muito bem orientada e me senti segura durante todo o protocolo. O resultado ficou natural e lindo.' },
-];
+import { toast } from 'sonner';
 
 function Estrelas({ nota }) {
   const notaValida = Math.min(5, Math.max(0, Number(nota) || 0));
@@ -34,7 +27,7 @@ function urlFotoCompleta(urlFoto) {
 }
 
 export default function SecaoDepoimentos() {
-  const [depoimentos, setDepoimentos] = useState(AVALIACOES_MOCK);
+  const [depoimentos, setDepoimentos] = useState([]);
   const [current, setCurrent] = useState(0);
   const [visible, setVisible] = useState(1);
   const timerRef = useRef(null);
@@ -47,32 +40,53 @@ export default function SecaoDepoimentos() {
   }, []);
 
   useEffect(() => {
-    const buscarDados = () => {
-      listarAvaliacoes()
-        .then((dados) => setDepoimentos(Array.isArray(dados) && dados.length ? dados : AVALIACOES_MOCK))
-        .catch(() => setDepoimentos(AVALIACOES_MOCK));
+    let ativo = true;
+    const buscarDados = async () => {
+      try {
+        const dados = await listarAvaliacoes();
+        if (ativo) {
+          setDepoimentos(Array.isArray(dados) ? dados : []);
+        }
+      } catch {
+        if (ativo) {
+          toast.error('Não foi possível carregar as avaliações.');
+        }
+      }
     };
     buscarDados();
     window.addEventListener('novaAvaliacaoFeita', buscarDados);
-    return () => window.removeEventListener('novaAvaliacaoFeita', buscarDados);
+    return () => {
+      ativo = false;
+      window.removeEventListener('novaAvaliacaoFeita', buscarDados);
+    };
   }, []);
 
   const totalSlides = Math.max(1, depoimentos.length - visible + 1);
-  const mudarSlide = (direcao) => setCurrent((valor) => (valor + direcao + totalSlides) % totalSlides);
+  const mudarSlide = useCallback(
+    (direcao) => setCurrent((valor) => (valor + direcao + totalSlides) % totalSlides),
+    [totalSlides],
+  );
 
   useEffect(() => {
     if (totalSlides <= 1) return undefined;
     timerRef.current = setInterval(() => mudarSlide(1), 5000);
     return () => clearInterval(timerRef.current);
-  }, [totalSlides]);
+  }, [mudarSlide, totalSlides]);
+
+  const depoimentosDemonstrativos = depoimentos.some((depoimento) => depoimento.demonstracao);
 
   return (
     <section id="depoimentos" className="bg-[#f5f3eb] px-6 py-20 sm:px-10 lg:px-16 lg:py-24">
       <div className="mx-auto max-w-6xl">
         <div className="mb-12 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
-            <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.28em] text-[#B8982A]">Experiências reais</p>
+            <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.28em] text-[#B8982A]">
+              {depoimentosDemonstrativos ? 'Avaliações demonstrativas' : 'Experiências reais'}
+            </p>
             <h2 className="font-lora text-4xl font-semibold text-[#1d2f26] sm:text-5xl">Cuidado que permanece.</h2>
+            {depoimentosDemonstrativos && (
+              <p className="mt-2 text-xs text-[#68766b]">Textos fictícios usados apenas para demonstração do sistema.</p>
+            )}
           </div>
           <p className="max-w-xs text-sm leading-6 text-[#68766b]">Cada atendimento é construído para que você se sinta vista, acolhida e segura.</p>
         </div>
@@ -107,6 +121,9 @@ export default function SecaoDepoimentos() {
               </article>
             ))}
           </div>
+          {depoimentos.length === 0 && (
+            <p className="py-8 text-center text-sm text-[#68766b]">Ainda não há avaliações para exibir.</p>
+          )}
         </div>
 
         {totalSlides > 1 && <div className="mt-9 flex items-center justify-center gap-4">
