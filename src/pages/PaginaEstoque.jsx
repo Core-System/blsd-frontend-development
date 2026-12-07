@@ -1,29 +1,30 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'sonner';
-import { listarProdutos, criarProduto, atualizarProduto, deletarProduto } from '../services/produtoService';
+import { listarProdutos, criarProduto, atualizarProduto } from '../services/produtoService';
 import { registrarMovimentacao, listarMovimentacoes } from '../services/movimentacaoService';
 
 import BarraDeNavegacaoLateral from '../components/BarraDeNavegacaoLateral';
-import BarraDeNavegacao from '../components/BarraDeNavegacao';
 import CartaoKPIEstoque from '../components/CartaoKPIEstoque';
 import TabelaInventario from '../components/TabelaInventario';
 import CartaoUltimasMovimentacoes from '../components/CartaoUltimasMovimentacoes';
-import CartaoAlertaInteligente from '../components/CartaoAlertaInteligente';
+import ModalConsumoServico from '../components/ModalConsumoServico';
 import useDelayedLoading from '../hooks/useDelayedLoading';
-import { Plus } from 'lucide-react';
+import { Plus, Settings2 } from 'lucide-react';
 
 const iconePlus = <Plus size={14} strokeWidth={2.5} aria-hidden="true" />;
+const iconeConsumo = <Settings2 size={14} strokeWidth={2} aria-hidden="true" />;
 
 export default function PaginaEstoque() {
   const [produtos, setProdutos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [modalAberto, setModalAberto] = useState(false);
+  const [modalConsumoAberto, setModalConsumoAberto] = useState(false);
   const [paginaAtual, setPaginaAtual] = useState(0);
   const [totalPaginas, setTotalPaginas] = useState(1);
   const [totalElementos, setTotalElementos] = useState(0);
   const [tamanhoPagina] = useState(10);
   
-  const [novoProduto, setNovoProduto] = useState({ nome: '', preco: '', quantidade: '' });
+  const [novoProduto, setNovoProduto] = useState({ nome: '', preco: '', quantidade: '', unidadeMedida: 'UN' });
   const [movimentacoes, setMovimentacoes] = useState([]);
   const carregandoVisivel = useDelayedLoading(carregando);
 
@@ -67,7 +68,7 @@ export default function PaginaEstoque() {
       carregarEstoque();
       carregarMovimentacoes();
     } catch (erro) {
-      toast.error("Não foi possível repor o estoque.");
+      toast.error(erro.response?.data?.message || "Não foi possível repor o estoque.");
     }
   }
 
@@ -82,7 +83,7 @@ async function handleBaixa(id, quantidade) {
       carregarEstoque();
       carregarMovimentacoes();
     } catch (erro) {
-      toast.error("Não foi possível registrar a baixa. Verifique se há saldo suficiente.");
+      toast.error(erro.response?.data?.message || "Não foi possível registrar a baixa.");
     }
   }
 
@@ -102,20 +103,21 @@ async function handleEditar(id, dados) {
       const produtoSalvo = await criarProduto({
         nome: novoProduto.nome,
         preco: parseFloat(novoProduto.preco),
-        quantidade: 0 
+        quantidade: 0,
+        unidadeMedida: novoProduto.unidadeMedida,
       });
       
       if (produtoSalvo && produtoSalvo.id) {
         await registrarMovimentacao({
           produtoId: produtoSalvo.id,
           tipo: 'ENTRADA',
-          quantidade: parseInt(novoProduto.quantidade),
+          quantidade: parseFloat(novoProduto.quantidade),
           observacao: 'Estoque inicial'
         });
       }
 
       setModalAberto(false);
-      setNovoProduto({ nome: '', preco: '', quantidade: '' });
+      setNovoProduto({ nome: '', preco: '', quantidade: '', unidadeMedida: 'UN' });
       
       carregarEstoque();
       carregarMovimentacoes();
@@ -149,8 +151,15 @@ async function handleEditar(id, dados) {
               </p>
             </div>
 
-            <div className="mt-1 w-full sm:w-auto">
-              <button 
+            <div className="mt-1 flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+              <button
+                onClick={() => setModalConsumoAberto(true)}
+                className="flex w-full items-center justify-center gap-2 rounded-lg border border-[#576b5d] px-4 py-2.5 text-sm font-bold text-[#576b5d] transition-colors hover:bg-white sm:w-auto"
+              >
+                {iconeConsumo}
+                Consumo por serviço
+              </button>
+              <button
                 onClick={() => setModalAberto(true)}
                 className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#B8982A] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#a07f22] sm:w-auto"
               >
@@ -224,12 +233,28 @@ async function handleEditar(id, dados) {
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-1">Quantidade</label>
                   <input 
-                    type="number" required min="1"
+                    type="number" required min="0.001" step="0.001"
                     className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#576b5d]"
                     value={novoProduto.quantidade}
                     onChange={e => setNovoProduto({...novoProduto, quantidade: e.target.value})}
                   />
                 </div>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-1">Unidade de estoque</label>
+                <select
+                  required
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#576b5d]"
+                  value={novoProduto.unidadeMedida}
+                  onChange={e => setNovoProduto({...novoProduto, unidadeMedida: e.target.value})}
+                >
+                  <option value="UN">Unidade (UN)</option>
+                  <option value="FRASCO">Frasco</option>
+                  <option value="PAR">Par</option>
+                  <option value="CAIXA">Caixa</option>
+                  <option value="ML">Mililitro (ML)</option>
+                  <option value="G">Grama (G)</option>
+                </select>
               </div>
 
               <button type="submit" className="w-full mt-6 bg-[#576b5d] hover:bg-[#4a5e50] text-white font-bold py-3 rounded-xl transition-colors cursor-pointer">
@@ -238,6 +263,9 @@ async function handleEditar(id, dados) {
             </form>
           </div>
         </div>
+      )}
+      {modalConsumoAberto && (
+        <ModalConsumoServico onClose={() => setModalConsumoAberto(false)} />
       )}
     </div>
   );

@@ -40,7 +40,7 @@ export default function PaginaGerenciarAgendamentos() {
 
   function atualizarAgendamento(atualizado) {
     setAgendamentos((atuais) => atuais.map((agendamento) => (
-      agendamento.id === atualizado.id ? atualizado : agendamento
+      agendamento.id === atualizado.id ? { ...agendamento, ...atualizado } : agendamento
     )));
   }
 

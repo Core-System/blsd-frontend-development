@@ -67,13 +67,13 @@ function abrirBaixa(produto) {
 
   function handleConfirmarBaixa(e) {
     e.preventDefault();
-    onBaixa(produtoAtivo.id, parseInt(qtdBaixa));
+    onBaixa(produtoAtivo.id, parseFloat(qtdBaixa));
     setModalBaixa(false);
   }
 
   function handleConfirmarRepor(e) {
     e.preventDefault();
-    onRepor(produtoAtivo.id, parseInt(qtdRepor));
+    onRepor(produtoAtivo.id, parseFloat(qtdRepor));
     setModalRepor(false);
   }
 
@@ -82,7 +82,8 @@ function abrirBaixa(produto) {
     onEditar(produtoAtivo.id, {
       nome: dadosEditar.nome,
       preco: parseFloat(dadosEditar.preco),
-      quantidade: parseInt(dadosEditar.quantidade),
+      quantidade: parseFloat(dadosEditar.quantidade),
+      unidadeMedida: produtoAtivo.unidadeMedida,
     });
     setModalEditar(false);
   }
@@ -147,7 +148,7 @@ function abrirBaixa(produto) {
                   <span className="text-sm font-semibold text-gray-800">{p.nome}</span>
                 </div>
                 <span className="text-sm font-bold text-gray-800 px-2">
-                  {String(p.quantidade).padStart(2, '0')}
+                  {Number(p.quantidade).toLocaleString('pt-BR', { maximumFractionDigits: 3 })} {p.unidadeMedida}
                 </span>
                 <div className="px-2">
                   <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold ${st.bg} ${st.cor}`}>
@@ -200,7 +201,7 @@ function abrirBaixa(produto) {
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-1">Quantidade a adicionar</label>
                 <input
-                  type="number" required min="1"
+                  type="number" required min="0.001" step="0.001"
                   className="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#576b5d]"
                   value={qtdRepor}
                   onChange={e => setQtdRepor(e.target.value)}
@@ -224,20 +225,21 @@ function abrirBaixa(produto) {
             <p className="text-sm text-gray-500 mb-4">
               Produto: <span className="font-semibold text-gray-800">{produtoAtivo?.nome}</span>
               <br/>
-              <span className="text-xs">Estoque atual: {produtoAtivo?.quantidade} un.</span>
+              <span className="text-xs">Estoque atual: {produtoAtivo?.quantidade} {produtoAtivo?.unidadeMedida}</span>
             </p>
             <form onSubmit={handleConfirmarBaixa} className="space-y-4">
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-1">Quantidade a retirar</label>
                 <input
-                  type="number" 
+                  type="number"
                   required 
-                  min="1" 
+                  min="0.001"
+                  step="0.001"
                   max={produtoAtivo?.quantidade}
                   className="w-full p-3 border border-red-200 focus:border-red-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-200"
                   value={qtdBaixa}
                   onChange={e => setQtdBaixa(e.target.value)}
-                  placeholder={`Máx: ${produtoAtivo?.quantidade}`}
+                  placeholder={`Máx: ${produtoAtivo?.quantidade} ${produtoAtivo?.unidadeMedida}`}
                 />
               </div>
               <button type="submit" className="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded-xl transition-colors cursor-pointer">
