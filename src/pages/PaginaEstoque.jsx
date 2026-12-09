@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { listarProdutos, criarProduto, atualizarProduto } from '../services/produtoService';
 import { registrarMovimentacao, listarMovimentacoes } from '../services/movimentacaoService';
@@ -28,16 +28,16 @@ export default function PaginaEstoque() {
   const [movimentacoes, setMovimentacoes] = useState([]);
   const carregandoVisivel = useDelayedLoading(carregando);
 
-  async function carregarMovimentacoes() {
+  const carregarMovimentacoes = useCallback(async () => {
     try {
       const dados = await listarMovimentacoes();
       setMovimentacoes(dados);
     } catch (erro) {
       console.error("Erro ao buscar movimentações:", erro);
     }
-  }
+  }, []);
 
-  async function carregarEstoque() {
+  const carregarEstoque = useCallback(async () => {
     try {
       setCarregando(true);
       const dados = await listarProdutos({ page: paginaAtual, size: tamanhoPagina });
@@ -50,12 +50,12 @@ export default function PaginaEstoque() {
     } finally {
       setCarregando(false);
     }
-  }
+  }, [paginaAtual, tamanhoPagina]);
 
   useEffect(() => {
     carregarEstoque();
     carregarMovimentacoes();
-  }, [paginaAtual, tamanhoPagina]);
+  }, [carregarEstoque, carregarMovimentacoes]);
 
   async function handleRepor(id, quantidade) {
     try {
@@ -92,7 +92,7 @@ async function handleEditar(id, dados) {
       await atualizarProduto(id, dados);
       carregarEstoque();
       carregarMovimentacoes();
-    } catch (erro) {
+    } catch {
       toast.error("Não foi possível editar o produto.");
     }
   }

@@ -1,7 +1,6 @@
-import { createContext, useContext, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { jwtDecode } from 'jwt-decode';
-
-const AuthContext = createContext(null);
+import AuthContext from './AuthContext';
 
 function limparSessao() {
     localStorage.removeItem('token');
@@ -57,7 +56,7 @@ export function AuthProvider({ children }) {
         }
     });
 
-    function salvarUsuario(dados) {
+    const salvarUsuario = useCallback((dados) => {
         try {
             if (!dados?.token) {
                 throw new Error('Resposta de autenticação sem token.');
@@ -76,14 +75,14 @@ export function AuthProvider({ children }) {
             setUsuario(null);
             throw error;
         }
-    }
+    }, []);
 
-    function logout() {
+    const logout = useCallback(() => {
         limparSessao();
         setUsuario(null);
-    }
+    }, []);
 
-    function temPermissao(rolesPermitidas) {
+    const temPermissao = useCallback((rolesPermitidas) => {
         if (!usuario || !usuario.acesso || !usuario.acesso.nome) {
             return false;
         }        
@@ -92,15 +91,11 @@ export function AuthProvider({ children }) {
             return rolesPermitidas.includes(roleDoUsuario);
         }
         return roleDoUsuario === rolesPermitidas;
-    }
+    }, [usuario]);
 
     return (
         <AuthContext.Provider value={{ usuario, salvarUsuario, logout, temPermissao }}>
             {children}
         </AuthContext.Provider>
     );
-}
-
-export function useAuth() {
-    return useContext(AuthContext);
 }

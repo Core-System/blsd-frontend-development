@@ -1,6 +1,3 @@
-import { useState, useEffect } from 'react';
-import { listarMovimentacoes } from '../services/movimentacaoService';
-
 export default function CartaoUltimasMovimentacoes({ movimentacoes = [] }) {
   
   return (

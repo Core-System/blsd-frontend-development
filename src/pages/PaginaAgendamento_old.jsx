@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAgendamento } from '../hooks/useAgendamento';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/useAuth';
 import BarraDeNavegacaoSuperior from '../components/BarraDeNavegacaoSuperior';
 import CabecalhoPagina from '../components/CabecalhoPagina';
 import IndicadorDePassos from '../components/IndicadorDePassos';
@@ -75,7 +75,7 @@ export default function PaginaAgendamento() {
   const [horarioSelecionado, setHorarioSelecionado] = useState('13:00');
   const [localSelecionado, setLocalSelecionado] = useState('clinica');
   const { salvarUsuario } = useAuth();
-  const [searchParams, setSearchParams ] = useSearchParams();
+  const [searchParams] = useSearchParams();
 
   useEffect(() => {
     window.scrollTo({
@@ -106,7 +106,7 @@ export default function PaginaAgendamento() {
   
       validarLinkAgendamento();
       }
-    }, []);
+    }, [salvarUsuario, searchParams]);
 
 
   const { loading, erro, sucesso, confirmar } = useAgendamento();

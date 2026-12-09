@@ -1,14 +1,13 @@
 import React from 'react';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/useAuth';
 import { useNavigate } from 'react-router-dom';
 import BalaoAgendamentos from './BalaoAgendamentos';
-import { Bell, CircleHelp, LogOut, Search, Settings } from 'lucide-react';
+import { Bell, CircleHelp, Search, Settings } from 'lucide-react';
 
 const iconeBusca = <Search size={16} strokeWidth={2} aria-hidden="true" />;
 const iconeAjuda = <CircleHelp size={18} strokeWidth={1.8} aria-hidden="true" />;
 const iconeSino = <Bell size={18} strokeWidth={1.8} aria-hidden="true" />;
 const iconeEngrenagem = <Settings size={18} strokeWidth={1.8} aria-hidden="true" />;
-const iconeSair = <LogOut size={15} strokeWidth={2} aria-hidden="true" />;
 
 const links = [
   { rotulo: 'Início', rota: '/' },
@@ -36,8 +35,6 @@ export default function BarraDeNavegacao({
   const iniciais = usuario?.nome
     ? usuario.nome.split(' ').map(n => n[0]).slice(0, 2).join('')
     : '??';
-
-  const primeiroNome = usuario?.nome?.split(' ')[0] || 'Visitante';
 
   return (
     <header

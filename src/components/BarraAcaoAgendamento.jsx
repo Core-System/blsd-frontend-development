@@ -3,7 +3,6 @@ export default function BarraAcaoAgendamento({
   procedimento = '',
   data = '',
   horario = '',
-  local = '',
   onVoltar,
   onAvancar,
   avancarlEnabled = true,

@@ -28,8 +28,6 @@ function formatarDataHora(iso) {
   }
 }
 
-const badgeProcedimento = 'inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#e8f5e9] text-[#2C3E2D]';
-
 export default function TabelaProximosAgendamentos({ onDadosCarregados }) {
   const navigate = useNavigate();
   const [agendamentos, setAgendamentos] = useState([]);
@@ -50,7 +48,7 @@ export default function TabelaProximosAgendamentos({ onDadosCarregados }) {
         onDadosCarregados?.([]);
       })
       .finally(() => setCarregando(false));
-  }, []);
+  }, [onDadosCarregados]);
 
   return (
     <div className="bg-white border border-[#e8e6d9] rounded-xl p-5">

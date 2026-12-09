@@ -8,7 +8,7 @@ import {
   UserRoundPlus,
   UsersRound,
 } from 'lucide-react';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/useAuth';
 
 const iconProps = { size: 18, strokeWidth: 1.8, 'aria-hidden': true };
 

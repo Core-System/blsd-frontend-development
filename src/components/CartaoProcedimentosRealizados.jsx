@@ -28,7 +28,7 @@ export default function CartaoProcedimentosRealizados({ onDadosCarregados }) {
         setRanking([]);
         onDadosCarregados?.([]);
       });
-  }, []);
+  }, [onDadosCarregados]);
 
   return (
     <div className="bg-[#f0f5f0] border border-[#dce8dc] rounded-xl p-5 flex flex-col flex-1 h-full gap-5">

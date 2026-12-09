@@ -3,11 +3,8 @@ import { toast } from 'sonner';
 import { deletarCliente } from '../services/clienteService';
 import Paginacao from './Paginacao';
 import LoadingSpinner from './LoadingSpinner';
-import { CircleUserRound, ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react';
+import { CircleUserRound, MoreHorizontal } from 'lucide-react';
 
-const iconeChevron = (dir) => dir === 'left'
-  ? <ChevronLeft size={14} strokeWidth={2.5} aria-hidden="true" />
-  : <ChevronRight size={14} strokeWidth={2.5} aria-hidden="true" />;
 const iconePonto = <MoreHorizontal size={15} strokeWidth={2} aria-hidden="true" />;
 
 function AvatarNeutro({ tamanho = 9 }) {
@@ -103,7 +100,7 @@ export default function TabelaClientes({
         </div>
       )}
 
-      {!carregando && visiveis.map((c, i) => {
+      {!carregando && visiveis.map((c) => {
         const estaRemovendo = removendo === c.id;
 
         return (
