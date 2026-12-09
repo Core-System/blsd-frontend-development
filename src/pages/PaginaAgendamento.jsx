@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAgendamento } from '../hooks/useAgendamento';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/useAuth';
 import ShellPublico from '../components/ShellPublico';
 import CabecalhoPagina from '../components/CabecalhoPagina';
 import IndicadorDePassos from '../components/IndicadorDePassos';

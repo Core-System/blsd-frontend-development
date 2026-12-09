@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { toast } from "sonner";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/useAuth";
 
 export function ProtectRoute({ rolesPermitidas }){
   const { usuario } = useAuth();

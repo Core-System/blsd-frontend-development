@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import * as XLSX from 'xlsx';
 import { toast } from 'sonner';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/useAuth';
 import BarraDeNavegacaoLateral from '../components/BarraDeNavegacaoLateral';
 import GraficoTendenciaFaturamento from '../components/GraficoTendenciaFaturamento';
 import CartaoProcedimentosRealizados from '../components/CartaoProcedimentosRealizados';
@@ -13,12 +13,9 @@ import {
   getTicketMedio,
 } from '../services/dashboardService';
 import useDelayedLoading from '../hooks/useDelayedLoading';
-import { Bell, Download, Search, Settings } from 'lucide-react';
+import { Download } from 'lucide-react';
 
 const iconeExportar = <Download size={14} strokeWidth={2} aria-hidden="true" />;
-const iconeBusca = <Search size={15} strokeWidth={2} aria-hidden="true" />;
-const iconeNotificacao = <Bell size={18} strokeWidth={1.8} aria-hidden="true" />;
-const iconeConfig = <Settings size={18} strokeWidth={1.8} aria-hidden="true" />;
 
 function formatarReais(valor) {
   if (valor == null) return '—';
@@ -42,13 +39,6 @@ function KPI({ rotulo, valor, badge, meta, carregando }) {
       </div>
       {meta && !carregando && <p className="text-[10px] text-gray-400">Meta {meta}</p>}
     </div>
-  );
-}
-
-function HeaderDashboard({ nome }) {
-  return (
-    <>
-    </>
   );
 }
 
@@ -189,7 +179,6 @@ export default function PaginaDashboard() {
   return (
     <div className="min-h-screen bg-[#f5f4ec] font-sans">
       <BarraDeNavegacaoLateral />
-      <HeaderDashboard nome={nomeCompleto} />
 
       <main className="min-h-screen bg-[#f5f4ec] pb-28 pt-6 lg:ml-[152px] lg:pb-0">
         <div className="mx-auto max-w-[1300px] px-4 py-6 sm:px-6">

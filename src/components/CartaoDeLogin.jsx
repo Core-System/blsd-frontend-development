@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../contexts/AuthContext";
+import { useAuth } from "../contexts/useAuth";
 import { login } from "../services/authService";
 import { jwtDecode } from "jwt-decode";
 import { toast } from "sonner";

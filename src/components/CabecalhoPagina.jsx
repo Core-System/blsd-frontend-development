@@ -1,9 +1,4 @@
-import { useAuth } from '../contexts/AuthContext';
-
 export default function CabecalhoPagina() {
-  const { usuario } = useAuth();
-  const primeiroNome = usuario?.nome?.split(' ')[0] || '';
-
   return (
     <div className="px-4 py-10 text-center sm:px-6 sm:py-14">
       <h1 className="mb-4 text-3xl font-bold leading-tight text-[#2C3E2D] sm:text-5xl" style={{ fontFamily: 'Georgia, serif' }}>

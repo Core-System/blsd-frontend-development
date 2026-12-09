@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/useAuth';
 import { useNavigate } from 'react-router-dom';
 import BalaoAgendamentos from './BalaoAgendamentos';
 import ModalEditarPerfil from './ModalEditarPerfil';

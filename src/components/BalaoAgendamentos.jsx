@@ -1,9 +1,10 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { toast } from 'sonner';
 import { listarConsultasCliente, avaliarConsulta } from '../services/consultaService';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/useAuth';
 import { CalendarDays } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const iconeCalendario = <CalendarDays size={14} strokeWidth={2} aria-hidden="true" />;
 
@@ -15,6 +16,8 @@ const statusCfg = {
 
 export default function BalaoAgendamentos() {
   const { usuario } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [aberto, setAberto] = useState(false);
   const [consultas, setConsultas] = useState([]);
   const [carregando, setCarregando] = useState(false);
@@ -23,6 +26,7 @@ export default function BalaoAgendamentos() {
   const [descricao, setDescricao] = useState('');
   const [enviando, setEnviando] = useState(false);
   const ref = useRef();
+  const aberturaAutomaticaProcessada = useRef(false);
 
 useEffect(() => {
   function handleClick(e) {
@@ -34,24 +38,35 @@ useEffect(() => {
   return () => document.removeEventListener('mousedown', handleClick, true);
 }, []);
 
+  const carregarConsultas = useCallback(async () => {
+    if (!usuario?.id) return;
+
+    setCarregando(true);
+    try {
+      const dados = await listarConsultasCliente(usuario.id);
+      setConsultas(dados);
+    } catch {
+      setConsultas([]);
+      toast.error('Não foi possível carregar seus agendamentos.');
+    } finally {
+      setCarregando(false);
+    }
+  }, [usuario?.id]);
+
+  useEffect(() => {
+    if (!location.state?.abrirAgendamentos || aberturaAutomaticaProcessada.current) return;
+
+    aberturaAutomaticaProcessada.current = true;
+    setAberto(true);
+    carregarConsultas();
+    navigate(location.pathname, { replace: true, state: null });
+  }, [carregarConsultas, location.pathname, location.state, navigate]);
+
   async function abrirBalao() {
   const novoEstado = !aberto;
   setAberto(novoEstado);
 
-    
-
-    if (novoEstado && usuario?.id) {
-      setCarregando(true);
-      try {
-        const dados = await listarConsultasCliente(usuario.id);
-        setConsultas(dados);
-      } catch {
-        setConsultas([]);
-        toast.error('Não foi possível carregar seus agendamentos.');
-      } finally {
-        setCarregando(false);
-      }
-    }
+    if (novoEstado) await carregarConsultas();
   }
 
   async function handleAvaliar(e) {

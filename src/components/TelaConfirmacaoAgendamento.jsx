@@ -15,7 +15,7 @@ export default function TelaConfirmacaoAgendamento({ agendamento, onNovoAgendame
   }
 
   const handleVerAgendamentos = () => {
-    navigate('/dashboard');
+    navigate('/', { state: { abrirAgendamentos: true } });
   };
 
   const handleNovoAgendamento = () => {
